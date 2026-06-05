@@ -34,11 +34,13 @@ export default async function Page({
       <Suspense fallback={null}>
         <GlobalFiltersBar />
       </Suspense>
-      {views.map((View, i) => (
-        <Suspense key={`${i}_${rangeKey}`} fallback={<ChartSkeleton />}>
-          <View fromTimestamp={fromTimestamp} toTimestamp={toTimestamp} />
-        </Suspense>
-      ))}
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        {views.map((View, i) => (
+          <Suspense key={`${i}_${rangeKey}`} fallback={<ChartSkeleton />}>
+            <View fromTimestamp={fromTimestamp} toTimestamp={toTimestamp} />
+          </Suspense>
+        ))}
+      </div>
     </div>
   )
 }
