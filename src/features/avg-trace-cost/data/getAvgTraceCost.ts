@@ -1,21 +1,17 @@
+import 'server-only'
 import { supabase } from '@/lib/supabase'
 import type { AvgTraceCost } from '../types'
 
-interface FetchOptions {
+interface GetOptions {
   fromTimestamp: string
   toTimestamp?: string
-  signal?: AbortSignal
 }
 
-export async function fetchAvgTraceCost(opts: FetchOptions): Promise<AvgTraceCost[]> {
-  let q = supabase.rpc('avg_trace_cost_by_business', {
+export async function getAvgTraceCost(opts: GetOptions): Promise<AvgTraceCost[]> {
+  const { data, error } = await supabase.rpc('avg_trace_cost_by_business', {
     from_ts: opts.fromTimestamp,
     to_ts: opts.toTimestamp,
   })
-
-  if (opts.signal) q = q.abortSignal(opts.signal)
-
-  const { data, error } = await q
   if (error) throw new Error(error.message)
 
   return (data ?? []).map((r) => ({

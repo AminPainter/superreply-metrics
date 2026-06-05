@@ -1,9 +1,22 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { useDateRange } from '@/features/global-filters'
+import { getErrorsByType } from '../data/getErrorsByType'
 import { ErrorsByTypeChart } from './ErrorsByTypeChart'
 
-export function ErrorsByTypeView() {
-  const { fromTimestamp, toTimestamp } = useDateRange()
+interface Props {
+  fromTimestamp: string
+  toTimestamp?: string
+}
+
+export async function ErrorsByTypeView({ fromTimestamp, toTimestamp }: Props) {
+  let body
+  try {
+    const data = await getErrorsByType({ fromTimestamp, toTimestamp })
+    body = !data || data.length === 0
+      ? <p className="text-muted-foreground text-sm">No errors.</p>
+      : <ErrorsByTypeChart data={data} />
+  } catch (e) {
+    body = <p className="text-destructive text-sm">Error: {(e as Error).message}</p>
+  }
 
   return (
     <Card>
@@ -14,12 +27,7 @@ export function ErrorsByTypeView() {
           <code>open_ai_consumption</code>. Highest bar = most frequent error type.
         </CardDescription>
       </CardHeader>
-      <CardContent>
-        <ErrorsByTypeChart
-          fromTimestamp={fromTimestamp}
-          toTimestamp={toTimestamp}
-        />
-      </CardContent>
+      <CardContent>{body}</CardContent>
     </Card>
   )
 }
