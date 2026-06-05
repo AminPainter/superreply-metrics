@@ -8,6 +8,8 @@ import { AvgTraceCostView } from '@/features/avg-trace-cost'
 import { AvgTracesPerSessionView } from '@/features/avg-traces-per-session'
 import { TopConsumptionContactsView } from '@/features/top-consumption-contacts'
 import { ErrorsByTypeView } from '@/features/errors-by-type'
+import { Button } from '@/components/ui/button'
+import { logout } from './login/actions'
 
 export default async function Page({
   searchParams,
@@ -31,9 +33,16 @@ export default async function Page({
 
   return (
     <div className="app">
-      <Suspense fallback={null}>
-        <GlobalFiltersBar />
-      </Suspense>
+      <div className="mb-6 flex items-center justify-between gap-4">
+        <Suspense fallback={null}>
+          <GlobalFiltersBar />
+        </Suspense>
+        <form action={logout}>
+          <Button type="submit" variant="outline" size="sm">
+            Sign out
+          </Button>
+        </form>
+      </div>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {views.map((View, i) => (
           <Suspense key={`${i}_${rangeKey}`} fallback={<ChartSkeleton />}>
