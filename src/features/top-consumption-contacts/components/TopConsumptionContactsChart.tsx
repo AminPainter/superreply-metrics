@@ -1,9 +1,9 @@
+'use client'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { useTopConsumptionContacts } from '../hooks/useTopConsumptionContacts'
+import type { TopConsumptionContact } from '../types'
 
 interface Props {
-  fromTimestamp: string
-  toTimestamp: string
+  data: TopConsumptionContact[]
   topN?: number
 }
 
@@ -14,20 +14,7 @@ const usd = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 4,
 })
 
-export function TopConsumptionContactsChart({
-  fromTimestamp,
-  toTimestamp,
-  topN = 20,
-}: Props) {
-  const { data, loading, error } = useTopConsumptionContacts({
-    fromTimestamp,
-    toTimestamp,
-  })
-
-  if (loading) return <p className="text-muted-foreground text-sm">Loading…</p>
-  if (error) return <p className="text-destructive text-sm">Error: {error}</p>
-  if (!data || data.length === 0) return <p className="text-muted-foreground text-sm">No data.</p>
-
+export function TopConsumptionContactsChart({ data, topN = 20 }: Props) {
   const top = data.slice(0, topN)
   const totalCost = data.reduce((acc, row) => acc + row.totalCost, 0)
 

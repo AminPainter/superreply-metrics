@@ -1,9 +1,22 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { useDateRange } from '@/features/global-filters'
+import { getTopConsumptionContacts } from '../data/getTopConsumptionContacts'
 import { TopConsumptionContactsChart } from './TopConsumptionContactsChart'
 
-export function TopConsumptionContactsView() {
-  const { fromTimestamp, toTimestamp } = useDateRange()
+interface Props {
+  fromTimestamp: string
+  toTimestamp?: string
+}
+
+export async function TopConsumptionContactsView({ fromTimestamp, toTimestamp }: Props) {
+  let body
+  try {
+    const data = await getTopConsumptionContacts({ fromTimestamp, toTimestamp })
+    body = !data || data.length === 0
+      ? <p className="text-muted-foreground text-sm">No data.</p>
+      : <TopConsumptionContactsChart data={data} />
+  } catch (e) {
+    body = <p className="text-destructive text-sm">Error: {(e as Error).message}</p>
+  }
 
   return (
     <Card>
@@ -14,12 +27,7 @@ export function TopConsumptionContactsView() {
           <code>open_ai_consumption</code>, descending. Highest bar = most expensive conversation.
         </CardDescription>
       </CardHeader>
-      <CardContent>
-        <TopConsumptionContactsChart
-          fromTimestamp={fromTimestamp}
-          toTimestamp={toTimestamp}
-        />
-      </CardContent>
+      <CardContent>{body}</CardContent>
     </Card>
   )
 }

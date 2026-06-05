@@ -1,21 +1,12 @@
+'use client'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { useUniqueContacts } from '../hooks/useUniqueContacts'
+import type { ContactsByBusiness } from '../types'
 
 interface Props {
-  fromTimestamp: string
-  toTimestamp: string
+  data: ContactsByBusiness[]
 }
 
-export function UniqueContactsChart({ fromTimestamp, toTimestamp }: Props) {
-  const { data, loading, error } = useUniqueContacts({
-    fromTimestamp,
-    toTimestamp,
-  })
-
-  if (loading) return <p className="text-muted-foreground text-sm">Loading…</p>
-  if (error) return <p className="text-destructive text-sm">Error: {error}</p>
-  if (!data || data.length === 0) return <p className="text-muted-foreground text-sm">No data.</p>
-
+export function UniqueContactsChart({ data }: Props) {
   return (
     <div>
       <p className="text-muted-foreground text-xs mb-2">{data.length} businesses</p>

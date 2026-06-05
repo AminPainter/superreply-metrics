@@ -1,9 +1,9 @@
+'use client'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { useAvgTraceCost } from '../hooks/useAvgTraceCost'
+import type { AvgTraceCost } from '../types'
 
 interface Props {
-  fromTimestamp: string
-  toTimestamp: string
+  data: AvgTraceCost[]
 }
 
 const usd = new Intl.NumberFormat('en-US', {
@@ -13,16 +13,7 @@ const usd = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 6,
 })
 
-export function AvgTraceCostChart({ fromTimestamp, toTimestamp }: Props) {
-  const { data, loading, error } = useAvgTraceCost({
-    fromTimestamp,
-    toTimestamp,
-  })
-
-  if (loading) return <p className="text-muted-foreground text-sm">Loading…</p>
-  if (error) return <p className="text-destructive text-sm">Error: {error}</p>
-  if (!data || data.length === 0) return <p className="text-muted-foreground text-sm">No data.</p>
-
+export function AvgTraceCostChart({ data }: Props) {
   const mostExpensive = data[0]
 
   return (

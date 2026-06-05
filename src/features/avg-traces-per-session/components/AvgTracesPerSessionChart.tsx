@@ -1,23 +1,14 @@
+'use client'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { useAvgTracesPerSession } from '../hooks/useAvgTracesPerSession'
+import type { AvgTracesPerSession } from '../types'
 
 interface Props {
-  fromTimestamp: string
-  toTimestamp: string
+  data: AvgTracesPerSession[]
 }
 
 const numberFmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
 
-export function AvgTracesPerSessionChart({ fromTimestamp, toTimestamp }: Props) {
-  const { data, loading, error } = useAvgTracesPerSession({
-    fromTimestamp,
-    toTimestamp,
-  })
-
-  if (loading) return <p className="text-muted-foreground text-sm">Loading…</p>
-  if (error) return <p className="text-destructive text-sm">Error: {error}</p>
-  if (!data || data.length === 0) return <p className="text-muted-foreground text-sm">No data.</p>
-
+export function AvgTracesPerSessionChart({ data }: Props) {
   return (
     <div>
       <p className="text-muted-foreground text-xs mb-2">{data.length} businesses</p>

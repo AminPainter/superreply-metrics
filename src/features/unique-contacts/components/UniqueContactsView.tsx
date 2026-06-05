@@ -1,9 +1,22 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { useDateRange } from '@/features/global-filters'
+import { getUniqueContactsByBusiness } from '../data/getUniqueContactsByBusiness'
 import { UniqueContactsChart } from './UniqueContactsChart'
 
-export function UniqueContactsView() {
-  const { fromTimestamp, toTimestamp } = useDateRange()
+interface Props {
+  fromTimestamp: string
+  toTimestamp?: string
+}
+
+export async function UniqueContactsView({ fromTimestamp, toTimestamp }: Props) {
+  let body
+  try {
+    const data = await getUniqueContactsByBusiness({ fromTimestamp, toTimestamp })
+    body = !data || data.length === 0
+      ? <p className="text-muted-foreground text-sm">No data.</p>
+      : <UniqueContactsChart data={data} />
+  } catch (e) {
+    body = <p className="text-destructive text-sm">Error: {(e as Error).message}</p>
+  }
 
   return (
     <Card>
@@ -13,12 +26,7 @@ export function UniqueContactsView() {
           Distinct <code>contact_id</code> per <code>business_id</code> in <code>open_ai_consumption</code>.
         </CardDescription>
       </CardHeader>
-      <CardContent>
-        <UniqueContactsChart
-          fromTimestamp={fromTimestamp}
-          toTimestamp={toTimestamp}
-        />
-      </CardContent>
+      <CardContent>{body}</CardContent>
     </Card>
   )
 }

@@ -1,23 +1,19 @@
+import 'server-only'
 import { supabase } from '@/lib/supabase'
 import type { ContactsByBusiness } from '../types'
 
-interface FetchOptions {
+interface GetOptions {
   fromTimestamp: string
   toTimestamp?: string
-  signal?: AbortSignal
 }
 
-export async function fetchUniqueContactsByBusiness(
-  opts: FetchOptions,
+export async function getUniqueContactsByBusiness(
+  opts: GetOptions,
 ): Promise<ContactsByBusiness[]> {
-  let q = supabase.rpc('unique_contacts_by_business', {
+  const { data, error } = await supabase.rpc('unique_contacts_by_business', {
     from_ts: opts.fromTimestamp,
     to_ts: opts.toTimestamp,
   })
-
-  if (opts.signal) q = q.abortSignal(opts.signal)
-
-  const { data, error } = await q
   if (error) throw new Error(error.message)
 
   return (data ?? []).map((r) => ({

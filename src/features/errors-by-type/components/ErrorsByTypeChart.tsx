@@ -1,23 +1,14 @@
+'use client'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { useErrorsByType } from '../hooks/useErrorsByType'
+import type { ErrorsByType } from '../types'
 
 interface Props {
-  fromTimestamp: string
-  toTimestamp: string
+  data: ErrorsByType[]
 }
 
 const numberFmt = new Intl.NumberFormat('en-US')
 
-export function ErrorsByTypeChart({ fromTimestamp, toTimestamp }: Props) {
-  const { data, loading, error } = useErrorsByType({
-    fromTimestamp,
-    toTimestamp,
-  })
-
-  if (loading) return <p className="text-muted-foreground text-sm">Loading…</p>
-  if (error) return <p className="text-destructive text-sm">Error: {error}</p>
-  if (!data || data.length === 0) return <p className="text-muted-foreground text-sm">No errors.</p>
-
+export function ErrorsByTypeChart({ data }: Props) {
   const total = data.reduce((acc, row) => acc + row.count, 0)
   const top = data[0]
 

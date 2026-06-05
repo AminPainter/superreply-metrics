@@ -1,21 +1,17 @@
+import 'server-only'
 import { supabase } from '@/lib/supabase'
 import type { ErrorsByType } from '../types'
 
-interface FetchOptions {
+interface GetOptions {
   fromTimestamp: string
   toTimestamp?: string
-  signal?: AbortSignal
 }
 
-export async function fetchErrorsByType(opts: FetchOptions): Promise<ErrorsByType[]> {
-  let q = supabase.rpc('errors_by_type', {
+export async function getErrorsByType(opts: GetOptions): Promise<ErrorsByType[]> {
+  const { data, error } = await supabase.rpc('errors_by_type', {
     from_ts: opts.fromTimestamp,
     to_ts: opts.toTimestamp,
   })
-
-  if (opts.signal) q = q.abortSignal(opts.signal)
-
-  const { data, error } = await q
   if (error) throw new Error(error.message)
 
   return (data ?? []).map((r) => ({

@@ -1,9 +1,9 @@
+'use client'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { useCostByBusiness } from '../hooks/useCostByBusiness'
+import type { CostByBusiness } from '../types'
 
 interface Props {
-  fromTimestamp: string
-  toTimestamp: string
+  data: CostByBusiness[]
 }
 
 const usd = new Intl.NumberFormat('en-US', {
@@ -13,16 +13,7 @@ const usd = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 4,
 })
 
-export function CostByBusinessChart({ fromTimestamp, toTimestamp }: Props) {
-  const { data, loading, error } = useCostByBusiness({
-    fromTimestamp,
-    toTimestamp,
-  })
-
-  if (loading) return <p className="text-muted-foreground text-sm">Loading…</p>
-  if (error) return <p className="text-destructive text-sm">Error: {error}</p>
-  if (!data || data.length === 0) return <p className="text-muted-foreground text-sm">No data.</p>
-
+export function CostByBusinessChart({ data }: Props) {
   const totalCost = data.reduce((acc, row) => acc + row.totalCost, 0)
 
   return (
